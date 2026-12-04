@@ -5,7 +5,7 @@
  * 流程：
  * 1. 获取 AutoVelocity 下的所有真实节点
  * 2. 并发测试延迟
- * 3. 筛选最低延迟 + 30ms
+ * 3. 筛选最低延迟 + 100ms
  * 4. 对候选节点进行下载测速
  * 5. 选择吞吐量最高的节点
  * 6. 自动切换策略组
@@ -24,7 +24,7 @@ var DOWNLOAD_TIMEOUT = 15000;
 var DOWNLOAD_CONCURRENCY = 2;
 
 // 自动选路条件
-var LATENCY_TOLERANCE = 30;
+var LATENCY_TOLERANCE = 100; // ms
 var MAX_SPEED_TEST_NODES = 12;
 
 // Cloudflare 下载测速端点
