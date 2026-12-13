@@ -1,3 +1,4 @@
+# Mihomo Configuration
 # ==================== 全局 ====================
 mixed-port: 7890
 allow-lan: false
