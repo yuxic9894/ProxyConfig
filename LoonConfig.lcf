@@ -91,10 +91,6 @@ FINAL,Available
 # 拦截类
 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-ads-all.list, policy=REJECT, tag=category-ads-all, enabled=true
 
-# 直连类
-https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/cn.list, policy=DIRECT, tag=China, enabled=true
-https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/classical/cn.list, policy=DIRECT, tag=ChinaIP, enabled=true
-
 # 专项服务
 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-ai-!cn.list, policy=AI Hive, tag=category-ai-!cn, enabled=true
 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/tiktok%40!cn.list, policy=TikTok, tag=TikTok, enabled=true
@@ -105,6 +101,10 @@ https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/clas
 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/18comic.list, policy=NSFW, tag=18comic, enabled=true
 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/picacg.list, policy=NSFW, tag=picacg, enabled=true
 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/dmm.list, policy=JP, tag=DMM, enabled=true
+
+# 直连类
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/cn.list, policy=DIRECT, tag=China, enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/classical/cn.list, policy=DIRECT, tag=ChinaIP, enabled=true
 
 [Rewrite]
 

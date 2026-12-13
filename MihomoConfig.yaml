@@ -223,18 +223,6 @@ rule-providers:
     url: "https://magicrule.pages.dev/data/_shared/artifacts/AdvertisingLite_classical_7adc2a701cd62797.yaml"
     path: ./rule_providers/AdvertisingLite.yaml
     interval: 86400
-  China:
-    type: http
-    behavior: classical
-    url: "https://magicrule.pages.dev/data/_shared/artifacts/China_classical_488d107c687bae96.yaml"
-    path: ./rule_providers/China.yaml
-    interval: 86400
-  ChinaASN:
-    type: http
-    behavior: classical
-    url: "https://magicrule.pages.dev/data/_shared/artifacts/ChinaASN_classical_c9dae92ad3cbcfb1.yaml"
-    path: ./rule_providers/ChinaASN.yaml
-    interval: 86400
   AI_Hive:
     type: http
     behavior: classical
@@ -253,14 +241,26 @@ rule-providers:
     url: "https://magicrule.pages.dev/data/_shared/artifacts/GlobalGame_classical_f8d067b0c35d9641.yaml"
     path: ./rule_providers/Game.yaml
     interval: 86400
+  China:
+    type: http
+    behavior: classical
+    url: "https://magicrule.pages.dev/data/_shared/artifacts/China_classical_488d107c687bae96.yaml"
+    path: ./rule_providers/China.yaml
+    interval: 86400
+  ChinaASN:
+    type: http
+    behavior: classical
+    url: "https://magicrule.pages.dev/data/_shared/artifacts/ChinaASN_classical_c9dae92ad3cbcfb1.yaml"
+    path: ./rule_providers/ChinaASN.yaml
+    interval: 86400
 
 # ==================== 路由规则 ====================
 rules:
   - RULE-SET,AdvertisingLite,REJECT
-  - RULE-SET,China,DIRECT
-  - RULE-SET,ChinaASN,DIRECT
   - RULE-SET,AI_Hive,AI_Hive
   - RULE-SET,Apple,Apple
   - RULE-SET,Game,Games
+  - RULE-SET,China,DIRECT
+  - RULE-SET,ChinaASN,DIRECT
   - GEOIP,CN,DIRECT
   - MATCH,Final
