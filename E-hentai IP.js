@@ -5,7 +5,7 @@
  * 3. 自动切换到延迟最低的可用节点
  */
 
-const POLICY_GROUP = "ExIP";
+const POLICY_GROUP = "E-hentai";
 const TARGET_URL = "https://e-hentai.org/";
 const LATENCY_URL = "http://www.gstatic.com/generate_204";
 const TIMEOUT = 10000;
