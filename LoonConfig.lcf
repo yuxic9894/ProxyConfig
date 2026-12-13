@@ -1,0 +1,137 @@
+# Loon Configuration
+[General]
+doh-server = https://cloudflare-dns.com/dns-query
+dns-server = 1.1.1.1,1.0.0.1
+hijack-dns = *:53
+ip-mode = dual
+ipv6-vif = auto
+interface-mode = auto
+mitm-on-wifi-access = true
+disconnect-on-policy-change = true
+
+geoip-url = https://raw.githubusercontent.com/Loyalsoldier/geoip/release/Country-without-asn.mmdb
+ipasn-url = https://raw.githubusercontent.com/Loyalsoldier/geoip/release/GeoLite2-ASN.mmdb
+
+skip-proxy = 127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,localhost,*.local,captive.apple.com,::1/128,fe80::/10,ff00::/8
+bypass-tun = 0.0.0.0/8,10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32,::1/128,fe80::/10,ff00::/8
+
+real-ip = dns.msftncsi.com,*.srv.nintendo.net,*.stun.playstation.net,*.xboxlive.com,*.turn.twilio.com,*.stun.twilio.com,stun.syncthing.net
+
+internet-test-url = http://wifi.vivo.com.cn/generate_204
+proxy-test-url = http://www.gstatic.com/generate_204
+test-timeout = 5
+
+disable-stun = true
+udp-fallback-mode = REJECT
+domain-reject-mode = DNS
+dns-reject-mode = LoopbackIP
+
+allow-wifi-access = true
+wifi-access-http-port = 7222
+wifi-access-socks5-port = 7221
+
+[Host]
+*.apple.com = server:syslib
+*.icloud.com = server:syslib
+*.itunes.com = server:syslib
+
+[Proxy]
+
+[Remote Proxy]
+
+[Remote Filter]
+HK_Filter = NameRegex, FilterKey = "(?i)^(?!.*专线).*(香港|H\p{Cf}*K|Hong Kong)"
+SG_Filter = NameRegex, FilterKey = "(?i)(新加坡|S\p{Cf}*G|Singapore)"
+JP_Filter = NameRegex, FilterKey = "(?i)(日本|J\p{Cf}*P|Japan)"
+TW_Filter = NameRegex, FilterKey = "(?i)(台湾|T\p{Cf}*W|Taiwan)"
+KR_Filter = NameRegex, FilterKey = "(?i)(韩国|K\p{Cf}*R|Korea)"
+US_Filter = NameRegex, FilterKey = "(?i)(美国|U\p{Cf}*S|United States)"
+Others_Filter = NameRegex, FilterKey = "^((?!(香港|H\p{Cf}*K|Hong Kong|新加坡|S\p{Cf}*G|Singapore|日本|J\p{Cf}*P|Japan|台湾|T\p{Cf}*W|Taiwan|韩国|K\p{Cf}*R|Korea|美国|U\p{Cf}*S|United States)).)*$"
+
+[Proxy Group]
+# 核心调度
+Available = select,Auto,HK,SG,JP,TW,KR,US,Others,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png
+
+# 专项分流
+AI Hive = select,US,SG,JP,TW,KR,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png
+TikTok = select,JP,HK,SG,TW,KR,US,Others,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png
+NetDisk = select,Available,HK,SG,JP,TW,KR,US,Others,img-url = https://mega.nz/favicon.ico
+Apple = select,DIRECT,Available,HK,JP,US,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple.png
+Games = select,DIRECT,HK,JP,US,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Game.png
+NSFW = select,Available,HK,SG,JP,TW,KR,US,img-url = https://manhuapica.com/icons/apple-touch-icon-180x180.png
+E-hentai = select,yfjc,img-url = https://exhentai.org/favicon.ico
+
+# 地区自动测Ping
+HK = url-test,HK_Filter,interval = 300,tolerance = 50,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png
+SG = url-test,SG_Filter,interval = 300,tolerance = 50,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png
+JP = url-test,JP_Filter,interval = 300,tolerance = 50,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png
+TW = url-test,TW_Filter,interval = 300,tolerance = 50,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png
+KR = url-test,KR_Filter,interval = 300,tolerance = 50,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png
+US = url-test,US_Filter,interval = 300,tolerance = 50,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png
+Others = url-test,Others_Filter,interval = 300,tolerance = 50,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Global.png
+
+# 自动择优
+Auto = url-test,HK,SG,JP,TW,KR,US,Others,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
+
+[Rule]
+# 地区规则
+GEOIP,CN,DIRECT
+
+# 本地规则
+DOMAIN-SUFFIX,cn,DIRECT
+DOMAIN-SUFFIX,hanime1.me,NSFW
+DOMAIN-SUFFIX,hanime1.com,NSFW
+DOMAIN-SUFFIX,zdz.plus,Available
+DOMAIN-SUFFIX,pawchive.pw,DIRECT
+
+# 兜底规则
+FINAL,Available
+
+[Remote Rule]
+# 拦截类
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-ads-all.list, policy=REJECT, tag=category-ads-all, enabled=true
+
+# 直连类
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/cn.list, policy=DIRECT, tag=China, enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/classical/cn.list, policy=DIRECT, tag=ChinaIP, enabled=true
+
+# 专项服务
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-ai-!cn.list, policy=AI Hive, tag=category-ai-!cn, enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/tiktok%40!cn.list, policy=TikTok, tag=TikTok, enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-netdisk-!cn.list, policy=NetDisk, tag=category-netdisk-!cn, enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/apple.list, policy=Apple, tag=Apple, enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/category-games-!cn.list, policy=Games, tag=category-games-!cn, enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/ehentai.list, policy=E-hentai, tag=E-hentai, enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/18comic.list, policy=NSFW, tag=18comic, enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/picacg.list, policy=NSFW, tag=picacg, enabled=true
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/classical/dmm.list, policy=JP, tag=DMM, enabled=true
+
+[Rewrite]
+
+[Script]
+cron "*/10 * * * *" then script("https://raw.githubusercontent.com/yuxic9894/ProxyConfig/refs/heads/main/E-hentai%20IP.js") with tag="E-hentai IP.js"
+
+[Plugin]
+https://kelee.one/Tool/Loon/Lpx/Block_HTTPDNS.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/BlockAdvertisers.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Remove_ads_by_keli.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Google.lpx, enabled=true
+https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Plugins/X.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/PinDuoDuo_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Taobao_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/RedPaper_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/XiaoHeiHe_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/WexinMiniPrograms_Remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Weixin_external_links_unlock.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Weixin_Official_Accounts_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/FleaMarket_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/XiaChuFang_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/YouTube_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Bilibili_remove_ads.lpx, enabled=true
+https://kelee.one/Tool/Loon/Lpx/Amap_remove_ads.lpx, enabled=true
+
+[Mitm]
+enable = 
+skip-server-cert-verify = 
+ca-p12 = 
+ca-passphrase = 
