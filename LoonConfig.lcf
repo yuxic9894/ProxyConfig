@@ -1,9 +1,9 @@
 # Loon Configuration
 [General]
-doh-server = https://cloudflare-dns.com/dns-query
-dns-server = 1.1.1.1,1.0.0.1
+doh-server = https://dns.alidns.com/dns-query
+dns-server = 223.5.5.5,223.6.6.6,2400:3200::1,2400:3200:baba::1
 hijack-dns = *:53
-ip-mode = dual
+ip-mode = prefer-v4
 ipv6-vif = auto
 interface-mode = auto
 mitm-on-wifi-access = true
@@ -74,15 +74,15 @@ Others = url-test,Others_Filter,interval = 300,tolerance = 50,img-url = https://
 Auto = url-test,HK,SG,JP,TW,KR,US,Others,interval = 60,tolerance = 50,img-url = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png
 
 [Rule]
-# 地区规则
-GEOIP,CN,DIRECT
-
 # 本地规则
-DOMAIN-SUFFIX,cn,DIRECT
 DOMAIN-SUFFIX,hanime1.me,NSFW
 DOMAIN-SUFFIX,hanime1.com,NSFW
-DOMAIN-SUFFIX,zdz.plus,Available
+DOMAIN-SUFFIX,zdz.plus,Auto
 DOMAIN-SUFFIX,pawchive.pw,DIRECT
+DOMAIN-SUFFIX,cn,DIRECT
+
+# 地区规则
+GEOIP,CN,DIRECT
 
 # 兜底规则
 FINAL,Available
