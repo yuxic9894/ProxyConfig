@@ -20,7 +20,7 @@ const USER_AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Apple
 
 // 登录 e-hentai.org 后的 Cookie，用于请求 home.php 的「Image Limits」图片配额提示。
 // 留空则退化为只请求首页做封禁检测。
-const COOKIE = "pb_member_id=6809411; ipb_pass_hash=0fcb3489141b4e69ac1577781215c77d; sk=ksgistb7x8jcxiikioi3s5fsj8jy";
+const COOKIE = "";
 
 
 const BAN_REGEX = /temporarily banned due to an excessive request rate/i;
