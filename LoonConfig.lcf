@@ -131,7 +131,6 @@ https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/classi
 [Rewrite]
 
 [Script]
-cron "0/5 * * * *" then script("https://raw.githubusercontent.com/yuxic9894/ProxyConfig/main/Loon%20Script/E-hentai%20IP.js") with enable=false, tag="ExIP节点批量检测"
 
 [Plugin]
 https://kelee.one/Tool/Loon/Lpx/Block_HTTPDNS.lpx, enabled=true
