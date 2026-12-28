@@ -18,8 +18,11 @@ const DELAY_BETWEEN = 250;
 const USER_AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
 
-// 登录 e-hentai.org 后的 Cookie，用于请求 home.php 的「Image Limits」图片配额提示。
-// 留空则退化为只请求首页做封禁检测。
+// 可选：登录 e-hentai.org 后的 Cookie，用于检测 home.php 的图片配额提示。
+// 获取：浏览器登录 https://e-hentai.org/ → 开发者工具 → Application/存储 → Cookies
+// 复制 ipb_member_id、ipb_pass_hash、sk 三个值，拼成下面这种格式：
+// "ipb_member_id=xxxx; ipb_pass_hash=xxxx; sk=xxxx"
+// 留空则跳过图片配额检测（只做封禁检测）。
 const COOKIE = "";
 
 
