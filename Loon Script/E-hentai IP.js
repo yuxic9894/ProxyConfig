@@ -1,7 +1,7 @@
 /**
  * ExIP 策略组批量检测 + 自动选择最低延迟可用节点
  * 1. 一次请求同时检测 e-hentai.org 封禁状态 + home.php 图片配额提示
- * 2. 对「未发现封禁」的节点测 gstatic 204 延迟
+ * 2. 对「未发现封禁」的节点测 e-hentai.org 延迟
  * 3. 按「IP 不受限 > 非封禁节点 > 最低延迟」自动切换
  */
 
@@ -9,7 +9,7 @@
 const POLICY_GROUP = "E-hentai";
 const TARGET_URL = "https://e-hentai.org/";
 const HOME_URL = "https://e-hentai.org/home.php";
-const LATENCY_URL = "http://www.gstatic.com/generate_204";
+const LATENCY_URL = "https://e-hentai.org/";
 const TIMEOUT = 10000;
 const CONCURRENCY = 3;
 const DELAY_BETWEEN = 250;
