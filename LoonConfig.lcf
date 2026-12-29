@@ -1,10 +1,10 @@
 # Loon Configuration
 [General]
 # DNS
-doh-server = https://dns.alidns.com/dns-query
-doq-server = quic://dns.alidns.com:853
-doh3-server = h3://dns.alidns.com/dns-query
-dns-server = 223.6.6.6,2400:3200::1,2400:3200:baba::1
+doh-server = https://cloudflare-dns.com/dns-query
+doq-server = quic://dns.adguard-dns.com:853
+doh3-server = h3://cloudflare-dns.com/dns-query
+dns-server = 1.1.1.1,1.0.0.1,2606:4700:4700::1111,2606:4700:4700::1001
 hijack-dns = *:53
 
 # IP stack
