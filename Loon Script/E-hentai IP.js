@@ -1,30 +1,19 @@
 /**
- * ExIP 策略组批量检测 + 自动选择最低延迟可用节点
- * 1. 一次请求同时检测 e-hentai.org 封禁状态 + home.php 图片配额提示
- * 2. 对「未发现封禁」的节点测 e-hentai.org 延迟
- * 3. 按「IP 不受限 > 非封禁节点 > 最低延迟」自动切换
+ * ExIP 策略组批量检测 + 自动选择最优节点
+ * 1. 有 Cookie：一次请求 home.php 同时检测封禁状态、图片配额提示和响应耗时
+ *    无 Cookie：请求首页检测封禁状态和响应耗时
+ * 2. 按「IP 不受限 > 非封禁节点 > 最低延迟」自动切换
  */
-
-
 const POLICY_GROUP = "E-hentai";
 const TARGET_URL = "https://e-hentai.org/";
 const HOME_URL = "https://e-hentai.org/home.php";
-const LATENCY_URL = "https://e-hentai.org/";
 const TIMEOUT = 10000;
 const CONCURRENCY = 3;
 const DELAY_BETWEEN = 250;
-
-
 const USER_AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
-
-
-// 可选：登录 e-hentai.org 后的 Cookie，用于检测 home.php 的图片配额提示。
-// 获取：浏览器登录 https://e-hentai.org/ → 开发者工具 → Application/存储 → Cookies
-// 复制 ipb_member_id、ipb_pass_hash、sk 三个值，拼成下面这种格式：
-// "ipb_member_id=xxxx; ipb_pass_hash=xxxx; sk=xxxx"
-// 留空则跳过图片配额检测（只做封禁检测）。
-const COOKIE = "";
-
+// 登录 e-hentai.org 后的 Cookie，用于请求 home.php 的「Image Limits」图片配额提示。
+// 留空则退化为只请求首页做封禁检测。
+const COOKIE = "ipb_member_id=...; ipb_pass_hash=...; sk=...";
 
 const BAN_REGEX = /temporarily banned due to an excessive request rate/i;
 const EXPIRE_REGEX = /ban expires in\s+(.+)/i;
@@ -33,22 +22,20 @@ const QUOTA_IP_NORMAL_REGEX = /No restrictions are currently in effect/i;
 const QUOTA_ACCOUNT_REGEX = /You are currently at\s*(?:<strong>)?([\d,]+)(?:<\/strong>)?\s*towards your account limit of\s*(?:<strong>)?([\d,]+)(?:<\/strong>)?/i;
 const LOGIN_REQUIRED_REGEX = /requires you to log on|ipb_login_form/i;
 
-
 let nodes = [];
 let total = 0;
 let finished = 0;
 let index = 0;
 
-
 // 收集「未发现封禁」的节点
 const availableNodes = [];
 // 记录每个节点的图片配额检测结果 { state, text }
 const quotaStatus = {};
-
+// 记录每个节点 home.php（或回退首页）的请求耗时
+const requestLatency = {};
 
 console.log("========== ExIP 策略组检测开始 ==========");
 console.log("并发数: " + CONCURRENCY + "  |  超时: " + TIMEOUT + "ms\n");
-
 
 $config.getSubPolicies(POLICY_GROUP, function (text) {
     try {
@@ -60,7 +47,6 @@ $config.getSubPolicies(POLICY_GROUP, function (text) {
         return;
     }
 
-
     total = nodes.length;
     if (total === 0) {
         console.log("[错误] 策略组「" + POLICY_GROUP + "」中没有找到节点");
@@ -68,24 +54,19 @@ $config.getSubPolicies(POLICY_GROUP, function (text) {
         return;
     }
 
-
     console.log("共 " + total + " 个节点，开始" + (COOKIE ? "封禁 + 图片配额" : "封禁") + "检测...\n");
-
 
     for (let i = 0; i < CONCURRENCY; i++) {
         startNodeTest();
     }
 });
 
-
-/* ==================== 第一阶段：封禁 + 图片配额检测 ==================== */
+/* ==================== 第一阶段：封禁 + 图片配额 + 耗时检测 ==================== */
 function startNodeTest() {
     if (index >= total) return;
 
-
     const nodeName = nodes[index].name;
     index++;
-
 
     if (COOKIE) {
         testNodeCombined(nodeName);
@@ -94,9 +75,10 @@ function startNodeTest() {
     }
 }
 
-
-// 有 Cookie：一次请求 home.php，同时判断封禁和图片配额
+// 有 Cookie：一次请求 home.php，同时判断封禁、图片配额和响应耗时
 function testNodeCombined(nodeName) {
+    const start = Date.now();
+
     $httpClient.get({
         url: HOME_URL,
         node: nodeName,
@@ -109,17 +91,16 @@ function testNodeCombined(nodeName) {
         }
     }, function (error, response, data) {
         if (error) {
-            finishNode(nodeName, "请求失败", "未知", null);
+            finishNode(nodeName, "请求失败", "未知", null, -1);
             return;
         }
 
-
+        const elapsed = Date.now() - start;
         const body = (data || "").toString();
         const statusCode = response && response.status ? response.status : 0;
 
-
         if (BAN_REGEX.test(body)) {
-            finishNode(nodeName, "IP临时封禁", parseBanRemain(body), null);
+            finishNode(nodeName, "IP临时封禁", parseBanRemain(body), null, elapsed);
             return;
         }
         if (LOGIN_REQUIRED_REGEX.test(body) || statusCode === 302) {
@@ -128,11 +109,11 @@ function testNodeCombined(nodeName) {
             return;
         }
         if (QUOTA_RESTRICTED_REGEX.test(body)) {
-            finishNode(nodeName, "未发现封禁", "无", { state: "restricted", text: "IP 受限（只能看低分辨率）" });
+            finishNode(nodeName, "未发现封禁", "无", { state: "restricted", text: "IP 受限" }, elapsed);
             return;
         }
         if (QUOTA_IP_NORMAL_REGEX.test(body)) {
-            finishNode(nodeName, "未发现封禁", "无", { state: "normal", text: "IP 配额正常（无限制）" });
+            finishNode(nodeName, "未发现封禁", "无", { state: "normal", text: "IP 正常" }, elapsed);
             return;
         }
         const accountMatch = body.match(QUOTA_ACCOUNT_REGEX);
@@ -140,13 +121,12 @@ function testNodeCombined(nodeName) {
             const used = parseInt(accountMatch[1].replace(/,/g, ""), 10);
             const limit = parseInt(accountMatch[2].replace(/,/g, ""), 10);
             if (!isNaN(used) && !isNaN(limit) && used >= limit) {
-                finishNode(nodeName, "未发现封禁", "无", { state: "restricted", text: "账户配额已用尽 " + accountMatch[1] + "/" + accountMatch[2] });
+                finishNode(nodeName, "未发现封禁", "无", { state: "restricted", text: "账户配额已用尽 " + accountMatch[1] + "/" + accountMatch[2] }, elapsed);
             } else {
-                finishNode(nodeName, "未发现封禁", "无", { state: "account", text: "账户配额 " + accountMatch[1] + "/" + accountMatch[2] });
+                finishNode(nodeName, "未发现封禁", "无", { state: "account", text: "账户配额 " + accountMatch[1] + "/" + accountMatch[2] }, elapsed);
             }
             return;
         }
-
 
         // 未识别的响应：退回首页只做封禁检测
         if (statusCode === 200 && body.length > 200) {
@@ -157,9 +137,10 @@ function testNodeCombined(nodeName) {
     });
 }
 
-
 // 无 Cookie 或 home.php 响应异常时：请求首页只做封禁检测
 function testNodeBanOnly(nodeName, quotaState, quotaText) {
+    const start = Date.now();
+
     $httpClient.get({
         url: TARGET_URL,
         node: nodeName,
@@ -172,15 +153,15 @@ function testNodeBanOnly(nodeName, quotaState, quotaText) {
     }, function (error, response, data) {
         let status = "无法判断";
         let remain = "无";
-
+        let elapsed = -1;
 
         if (error) {
             status = "请求失败";
             remain = "未知";
         } else {
+            elapsed = Date.now() - start;
             const body = (data || "").toString();
             const statusCode = response && response.status ? response.status : 0;
-
 
             if (BAN_REGEX.test(body)) {
                 status = "IP临时封禁";
@@ -197,12 +178,10 @@ function testNodeBanOnly(nodeName, quotaState, quotaText) {
             }
         }
 
-
         const quota = quotaState ? { state: quotaState, text: quotaText } : null;
-        finishNode(nodeName, status, remain, quota);
+        finishNode(nodeName, status, remain, quota, elapsed);
     });
 }
-
 
 function parseBanRemain(body) {
     const match = body.match(EXPIRE_REGEX);
@@ -215,21 +194,22 @@ function parseBanRemain(body) {
         .replace(/\s+/g, "");
 }
 
-
-function finishNode(nodeName, status, remain, quota) {
+function finishNode(nodeName, status, remain, quota, latency) {
     if (status === "未发现封禁") {
         availableNodes.push(nodeName);
         if (quota) quotaStatus[nodeName] = quota;
+        if (typeof latency === "number" && latency > 0) requestLatency[nodeName] = latency;
     }
 
-
-    let line = nodeName + " - " + status + " - " + remain;
-    if (status === "未发现封禁" && quota) line += " - 配额: " + quota.text;
+    let line = nodeName + " - " + status;
+    if (status === "未发现封禁") {
+        if (quota) line += " - 配额: " + quota.text;
+    } else if (remain) {
+        line += " - " + remain;
+    }
     console.log(line);
 
-
     finished++;
-
 
     if (finished >= total) {
         console.log("\n检测完成，可用节点: " + availableNodes.length + " 个");
@@ -238,102 +218,44 @@ function finishNode(nodeName, status, remain, quota) {
             $done();
             return;
         }
-        startLatencyTest();
+        // 直接用本次请求耗时作为节点延迟
+        startLatencySelection();
         return;
     }
-
 
     setTimeout(startNodeTest, DELAY_BETWEEN);
 }
 
+/* ==================== 第二阶段：用请求耗时直接选择 ==================== */
+function startLatencySelection() {
+    console.log("\n使用" + (COOKIE ? " home.php " : "首页") + "请求耗时作为节点延迟...\n");
 
-/* ==================== 第二阶段：测延迟并自动选择 ==================== */
-function startLatencyTest() {
-    console.log("\n开始测速（目标: " + LATENCY_URL + "）...\n");
+    const results = availableNodes.map(name => ({
+        name: name,
+        latency: requestLatency[name] || -1
+    }));
 
+    results.forEach(r => {
+        const quota = quotaStatus[r.name];
+        const quotaText = quota ? "  [" + quota.text + "]" : "";
+        if (r.latency > 0) {
+            console.log(r.name + " - 耗时: " + r.latency + "ms" + quotaText);
+        } else {
+            console.log(r.name + " - 耗时: 未知" + quotaText);
+        }
+    });
 
-    let latIndex = 0;
-    let latFinished = 0;
-    const latencyResults = [];   // {name, latency}
-
-
-    function testNextLatency() {
-        if (latIndex >= availableNodes.length) return;
-
-
-        const nodeName = availableNodes[latIndex];
-        latIndex++;
-
-
-        const start = Date.now();
-
-
-        $httpClient.get({
-            url: LATENCY_URL,
-            node: nodeName,
-            timeout: 8000,
-            headers: {
-                "User-Agent": USER_AGENT
-            }
-        }, function (error, response, data) {
-            let latency = -1;
-
-
-            if (!error && response && (response.status === 204 || response.status === 200)) {
-                latency = Date.now() - start;
-            }
-
-
-            latencyResults.push({
-                name: nodeName,
-                latency: latency
-            });
-
-
-            const quota = quotaStatus[nodeName];
-            const quotaText = quota ? "  [" + quota.text + "]" : "";
-
-
-            if (latency > 0) {
-                console.log(nodeName + " - 延迟: " + latency + "ms" + quotaText);
-            } else {
-                console.log(nodeName + " - 测速失败" + quotaText);
-            }
-
-
-            latFinished++;
-
-
-            if (latFinished >= availableNodes.length) {
-                // 全部测完，选出最优节点
-                selectBestNode(latencyResults);
-                return;
-            }
-
-
-            setTimeout(testNextLatency, 200);
-        });
-    }
-
-
-    // 启动并发测速
-    const latConcurrency = Math.min(CONCURRENCY, availableNodes.length);
-    for (let i = 0; i < latConcurrency; i++) {
-        testNextLatency();
-    }
+    selectBestNode(results);
 }
-
 
 function quotaRank(nodeName) {
     const q = quotaStatus[nodeName];
     return q && (q.state === "normal" || q.state === "account") ? 0 : 1;
 }
 
-
 function selectBestNode(results) {
-    // 过滤出测速成功的
+    // 过滤出耗时有效的节点
     const valid = results.filter(r => r.latency > 0);
-
 
     if (valid.length === 0) {
         console.log("\n所有可用节点测速均失败，无法自动切换。");
@@ -341,13 +263,11 @@ function selectBestNode(results) {
         return;
     }
 
-
     // 优先级：IP 不受限（normal/account）> 其他非封禁节点（restricted/unknown）> 最低延迟
     const hasUnrestricted = valid.some(r => quotaRank(r.name) === 0);
     if (!hasUnrestricted && valid.some(r => quotaStatus[r.name] && quotaStatus[r.name].state === "restricted")) {
         console.log("\n[提示] 没有 IP 不受限的节点，使用 IP 受限节点中延迟最低的。");
     }
-
 
     valid.sort((a, b) => {
         const rankDiff = quotaRank(a.name) - quotaRank(b.name);
@@ -355,9 +275,7 @@ function selectBestNode(results) {
         return a.latency - b.latency;
     });
 
-
     const best = valid[0];
-
 
     console.log("\n========== 测速结果 ==========");
     valid.forEach((r, i) => {
@@ -367,10 +285,8 @@ function selectBestNode(results) {
         console.log((i + 1) + ". " + r.name + "  " + r.latency + "ms" + quotaText + mark);
     });
 
-
     // 切换策略组
     const success = $config.setSelectPolicy(POLICY_GROUP, best.name);
-
 
     if (success) {
         console.log("\n✅ 已自动切换「" + POLICY_GROUP + "」到最优节点：");
@@ -382,7 +298,6 @@ function selectBestNode(results) {
     } else {
         console.log("\n❌ 切换策略组失败，请手动选择：" + best.name);
     }
-
 
     console.log("\n========== 全部完成 ==========");
     $done();
