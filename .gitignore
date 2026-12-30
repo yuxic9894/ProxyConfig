@@ -4,3 +4,4 @@ dist
 deploy.sh
 .DS_Store
 .idea
+.venv
